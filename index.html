@@ -35,7 +35,9 @@ canvas{display:block;}
   padding:14px 60px;margin:8px;font-size:22px;font-weight:bold;cursor:pointer;
   border-radius:8px;text-transform:uppercase;letter-spacing:3px;
   box-shadow:0 6px 0 #55121f,0 10px 22px rgba(0,0,0,.65);
-  transition:transform .1s,box-shadow .1s;font-family:'Courier New',monospace;min-width:250px;}
+  transition:transform .1s,box-shadow .1s;font-family:'Courier New',monospace;min-width:250px;
+  touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,0);
+  position:relative;z-index:20;}
 .btn:hover{background:linear-gradient(135deg,#ff5577,#c0394d);transform:translateY(-2px);}
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #55121f;}
 /* ---- GAME OVER ---- */
@@ -265,7 +267,8 @@ document.addEventListener('touchstart',function(e){
     activeTouches[t.identifier]=getTouchZone(x,y);
   }
   updateTouchKeys();
-  e.preventDefault();
+  // только блокируем скролл если касание на canvas и идёт игра
+  if(state==='playing') e.preventDefault();
 },{passive:false});
 document.addEventListener('touchmove',function(e){
   for(var i=0;i<e.changedTouches.length;i++){
@@ -275,7 +278,7 @@ document.addEventListener('touchmove',function(e){
     activeTouches[t.identifier]=getTouchZone(x,y);
   }
   updateTouchKeys();
-  e.preventDefault();
+  if(state==='playing') e.preventDefault();
 },{passive:false});
 document.addEventListener('touchend',function(e){
   for(var i=0;i<e.changedTouches.length;i++){
@@ -291,10 +294,15 @@ document.addEventListener('touchcancel',function(e){
 },{passive:true});
 
 // ── BUTTONS ─────────────────────────────────────────────────
-document.getElementById('btnPlay').addEventListener('click',startGame);
-document.getElementById('btnCtrl').addEventListener('click',showCtrl);
-document.getElementById('btnReplay').addEventListener('click',startGame);
-document.getElementById('btnMenu2').addEventListener('click',toMenu);
+function addBtn(id, fn){
+  var el=document.getElementById(id);
+  el.addEventListener('click',fn);
+  el.addEventListener('touchend',function(e){ e.stopPropagation(); fn(); },{passive:true});
+}
+addBtn('btnPlay',startGame);
+addBtn('btnCtrl',showCtrl);
+addBtn('btnReplay',startGame);
+addBtn('btnMenu2',toMenu);
 
 // ── WORLD INIT ───────────────────────────────────────────────
 function initWorld(){
